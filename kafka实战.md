@@ -81,8 +81,6 @@
 
 ### 六.拦截器
 
-![image-20211025180015584](/Users/derfect/Library/Application Support/typora-user-images/image-20211025180015584.png)
-
 ### 七.生产者tcp
 
 **问1：kafka生产者客户端如何与broker建立链接?**
@@ -110,7 +108,7 @@
 - 至少一次（at least once）：消息不会丢失，但有可能被重复发送。 （默认）
 - 精确一次（exactly once）：消息不会丢失，也不会被重复发送。
 
-<img src="/Users/derfect/Library/Application Support/typora-user-images/image-20211028212636626.png?imageView/2/w/619/q/90" alt="image-20211028212636626" style="float:left;" width = "600" height = "300" />
+<img width="568" alt="image" src="https://user-images.githubusercontent.com/17267257/201701934-162dc516-20f5-4a1b-b07a-7d3911b72b5b.png">
 
 幂等性Producer：enable.idempotence被设置成true后，Producer自动升级成幂等性Producer。在Broker端多保存一些字段，当Producer发送了具有相同字段值的消息后，可以在后台默默地把它们“丢弃”掉。
 
@@ -139,7 +137,7 @@ Consumer的位移管理机制将Consumer的位移数据作为一条条普通的K
 
 Kafka使用**Compact策略**来删除位移主题中的过期消息，避免该主题无限期膨胀。对于同一个Key的两条消息M1和M2，如果M1的发送时间早于M2，那么M1就是过期消息。Compact的过程就是扫描日志的所有消息，剔除那些过期的消息，然后把剩下的消息整理在一起。
 
-<img src="/Users/derfect/Library/Application Support/typora-user-images/image-20211103231205489.png?imageView/2/w/619/q/90" alt="image-20211103231205489" style="float:left;" width = "600" height = "300" />
+<img width="586" alt="image" src="https://user-images.githubusercontent.com/17267257/201702017-1d8b0b40-1a60-494f-9066-17c28dfdad77.png">
 
 ### 十一、reblance
 
@@ -201,7 +199,7 @@ Kafka使用**Compact策略**来删除位移主题中的过期消息，避免该�
 
 **答2**：接收请求给到socketSever（reactor），其中的acceptor线程进行请求分发。网络线程池接收信息->共享请求队列->io线程池处理信息->（purgatory线程：缓存延时请求，比如等待其他副本同步后才能ack）->响应队列（每个网络线程各一个）->网络线程池返回响应。  注：网络线程池和io线程池的大小可以设置。
 
-![image-20221113200655054](/Users/derfect/Library/Application Support/typora-user-images/image-20221113200655054.png)
+<img width="1145" alt="image" src="https://user-images.githubusercontent.com/17267257/201702124-638180c1-33a4-4c91-a233-2b24205ce4a6.png">
 
 早期控制类请求（切主、停止复制等）和数据类请求是共享处理流程的，后来为了提高控制类请求的优先级（防止排队），增加了一套reactor模式专门处理控制信息。
 
@@ -211,7 +209,7 @@ Kafka使用**Compact策略**来删除位移主题中的过期消息，避免该�
 
 **答1：**重平衡时，coordinator发送重平衡通知给组内全部消费者->consumer重新申请入组(JoinGroup流程)，并通知coordinator自己订阅的主题信息->coordinator将全部信息发送给leader consumer（随机选取），leader进行分配规则制定->consumer们发送syncGroup请求给coordinator（leader同时发送分配方案）->coordinator在syncGroup响应中，返回分配结果
 
-![image-20221113205745545](/Users/derfect/Library/Application Support/typora-user-images/image-20221113205745545.png)
+<img width="1032" alt="image" src="https://user-images.githubusercontent.com/17267257/201702167-bfa38084-b09a-4442-b7ae-4bb772670895.png">
 
 ### 十七、控制器
 
@@ -227,7 +225,7 @@ Kafka使用**Compact策略**来删除位移主题中的过期消息，避免该�
 
 **答3**：避免了多线程的抢占资源，将状态变更的动作都通过事件处理线程+队列的队列形式处理。
 
-![image-20221113213626766](/Users/derfect/Library/Application Support/typora-user-images/image-20221113213626766.png)
+<img width="1022" alt="image" src="https://user-images.githubusercontent.com/17267257/201702238-825cb29a-5dd3-42d9-add6-37a5e11d7635.png">
 
 ### 十八、高水位
 
